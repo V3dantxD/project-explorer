@@ -1,5 +1,6 @@
 import { db } from "./db";
-export const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: process.env.APP_TIMEZONE || "Asia/Kolkata" }).format(new Date());
+import { appTimeZone } from "./env";
+export const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: appTimeZone() }).format(new Date());
 /** An event completes on the day after its end date. */
 export const completeEnded = () => db.event.updateMany({ where: { status: "APPROVED", endDate: { lt: today() } }, data: { status: "COMPLETED" } });
 export const upcoming = async () => {

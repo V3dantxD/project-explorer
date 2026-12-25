@@ -1,7 +1,8 @@
 import { db } from "@/lib/db";
+import { envVar } from "@/lib/env";
 export const dynamic = "force-dynamic";
 export default async function sitemap() {
-  const base = process.env.SITE_URL || "http://localhost:3000";
+  const base = envVar("SITE_URL", "http://localhost:3000");
   const events = await db.event
     .findMany({ where: { status: { in: ["APPROVED", "COMPLETED"] } } })
     .catch((err) => {

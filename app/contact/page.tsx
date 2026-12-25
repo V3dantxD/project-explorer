@@ -1,4 +1,5 @@
 import { content } from "@/lib/content";
+import { appTimeZone } from "@/lib/env";
 import { Reveal, StaggerGrid, StaggerItem } from "@/components/Motion";
 
 export default async function ContactPage() {
@@ -102,7 +103,7 @@ export default async function ContactPage() {
             <div>
               <span className="eyebrow">Support Hours</span>
               <p className="mt-2 font-medium">
-                Mon – Sat, 10:00 AM – 6:00 PM ({process.env.APP_TIMEZONE || "Asia/Kolkata"})
+                Mon – Sat, 10:00 AM – 6:00 PM ({appTimeZone()})
               </p>
             </div>
             <span className="font-display rounded-full border border-ink/15 bg-mist px-4 py-2 text-xs font-bold uppercase tracking-wider text-ink/75">

@@ -1,10 +1,11 @@
 import { db } from "./db";
+import { envVar } from "./env";
 export const defaults = {
   heroTitle: "Go further than the weekend.",
   heroText: "Project Explorer brings people together on trails, coasts and campfires.",
   intro: "We curate hosted experiences and review every one before it is listed.",
   about: "Our mission is to get people outdoors and among each other. Our vision is a community that explores with care.",
-  email: process.env.ADMIN_EMAIL || "hello@example.com",
+  email: envVar("ADMIN_EMAIL", "hello@example.com"),
   phone: "+91 98765 43210",
   address: "Ahmedabad, Gujarat, India",
   instagram: "https://instagram.com/projectexplorer",

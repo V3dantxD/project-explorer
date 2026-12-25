@@ -2,8 +2,9 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "./db";
+import { envVar } from "./env";
 const sign = (v: string) => {
-  const s = process.env.AUTH_SECRET;
+  const s = envVar("AUTH_SECRET");
   if (!s || s.length < 32) throw new Error("Set AUTH_SECRET (32+ characters)");
   return createHmac("sha256", s).update(v).digest("hex");
 };

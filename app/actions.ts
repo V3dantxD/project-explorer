@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { hash, verify } from "@/lib/password";
 import { endSession, requireUser, startSession } from "@/lib/auth";
+import { appUtcOffset } from "@/lib/env";
 import { upload } from "@/lib/upload";
 
 const tries = new Map<string, { n: number; until: number }>();
@@ -89,7 +90,7 @@ export async function saveEvent(f: FormData) {
   f.forEach((v, k) => { raw[k] = v; });
   const r = schema.safeParse(raw);
   if (!r.success) redirect(`${back}?error=Check this field: ${r.error.issues[0].path[0] as string}${id ? "&edit=" + id : ""}`);
-  const off = process.env.APP_UTC_OFFSET || "+05:30";
+  const off = appUtcOffset();
   const registrationStart = new Date(r.data.registrationStart + off), registrationEnd = new Date(r.data.registrationEnd + off);
   const gallery = String(f.get("gallery") || "").split(/\s+/).filter((u) => image.safeParse(u).success);
   if (r.data.endDate < r.data.startDate || !(registrationEnd > registrationStart)) redirect(`${back}?error=End dates must be after start dates${id ? "&edit=" + id : ""}`);

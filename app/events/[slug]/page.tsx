@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { regState } from "@/lib/events";
+import { appTimeZone } from "@/lib/env";
 import Book from "@/components/Book";
 import { Reveal } from "@/components/Motion";
 
@@ -18,7 +19,7 @@ export async function generateMetadata(p: P) {
 export default async function Page(p: P) {
   const e = await get(p);
   if (!e) notFound();
-  const f = (d: Date) => d.toLocaleString("en-IN", { timeZone: process.env.APP_TIMEZONE || "Asia/Kolkata" });
+  const f = (d: Date) => d.toLocaleString("en-IN", { timeZone: appTimeZone() });
   const state = regState(e);
 
   return (

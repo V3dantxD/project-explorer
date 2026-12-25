@@ -1,7 +1,8 @@
 import { saveEvent } from "@/app/actions";
+import { appUtcOffset } from "@/lib/env";
 const fields = [["title","Event title"],["category","Category"],["shortDescription","Short description"],["description","Full description","area"],["location","Location"],["startDate","Start date","date"],["endDate","End date","date"],["startTime","Start time","time"],["endTime","End time","time"],["registrationStart","Registration opens","datetime-local"],["registrationEnd","Registration closes","datetime-local"],["coverImage","Cover image URL (https)","url"],["gallery","Gallery image URLs, one per line","area"],["mapUrl","Google Maps link (optional)","url"],["ctaLabel","Booking button label (optional)"],["faqs","FAQs (optional)","area"],["organizerName","Organizer name"],["organizerEmail","Organizer email","email"],["organizerInstagram","Instagram username"],["details","Inclusions, what to bring, instructions, terms","area"]];
 export default function EventForm({ e, admin }: { e?: any; admin?: boolean }) {
-  const off = process.env.APP_UTC_OFFSET || "+05:30";
+  const off = appUtcOffset();
   const mins = (off[0] === "-" ? -1 : 1) * (+off.slice(1, 3) * 60 + +off.slice(4));
   const val = (k: string) => { const v = e?.[k]; return v instanceof Date ? new Date(+v + mins * 6e4).toISOString().slice(0, 16) : Array.isArray(v) ? v.join("\n") : v ?? ""; };
   return (

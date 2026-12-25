@@ -1,8 +1,9 @@
 import { createHash } from "crypto";
+import { envVar } from "./env";
 export async function upload(file: unknown): Promise<string> {
   if (!(file instanceof File) || !file.size) return "";
   if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Use a JPG, PNG or WebP image");
-  const { CLOUDINARY_CLOUD_NAME: cloud, CLOUDINARY_API_KEY: key, CLOUDINARY_API_SECRET: secret } = process.env;
+  const cloud = envVar("CLOUDINARY_CLOUD_NAME"), key = envVar("CLOUDINARY_API_KEY"), secret = envVar("CLOUDINARY_API_SECRET");
   if (!cloud || !key || !secret) throw new Error("Cloudinary is not configured");
   const timestamp = String(Math.floor(Date.now() / 1000));
   const body = new FormData();

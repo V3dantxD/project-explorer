@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { regState } from "@/lib/events";
+import { appTimeZone } from "@/lib/env";
 
 export default function EventCard({ e, past }: { e: any; past?: boolean }) {
   const status = regState(e);
@@ -7,7 +8,7 @@ export default function EventCard({ e, past }: { e: any; past?: boolean }) {
   const regDate = e.registrationEnd.toLocaleDateString("en-IN", {
     day: "numeric",
     month: "short",
-    timeZone: process.env.APP_TIMEZONE || "Asia/Kolkata",
+    timeZone: appTimeZone(),
   });
 
   return (
