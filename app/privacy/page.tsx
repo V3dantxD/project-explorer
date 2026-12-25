@@ -1,0 +1,1 @@
+export default function P() { return <main className="wrap"><h2>{"Privacy Policy"}</h2><p>We store host account emails and the event details hosts submit.</p><p className="mt-4">Draft placeholder. Have this reviewed before launch.</p></main>; }

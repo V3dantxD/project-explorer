@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 56" fill="none">
+  <rect width="48" height="48" y="4" rx="10" fill="#161b19"/>
+  <path d="M9 38L20 18L28 30L33 23L41 38H9Z" fill="#eef0ea"/>
+  <path d="M20 18L25 26L21 28L17 23L20 18Z" fill="#d9541e"/>
+  <text x="60" y="34" fill="#161b19" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="800" letter-spacing="0.5">RIDGECRAFT</text>
+</svg>

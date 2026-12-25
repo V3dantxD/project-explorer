@@ -1,0 +1,1 @@
+export default function P() { return <main className="wrap"><h2>{"Terms & Conditions"}</h2><p>Hosts are responsible for the accuracy and safety of their events.</p><p className="mt-4">Draft placeholder. Have this reviewed before launch.</p></main>; }

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 56" fill="none">
+  <circle cx="24" cy="28" r="22" fill="#161b19"/>
+  <circle cx="24" cy="21" r="6" fill="#d9541e"/>
+  <path d="M8 32C12 29 16 29 20 32C24 35 28 35 32 32C35 30 38 30 40 31" stroke="#eef0ea" stroke-width="3" stroke-linecap="round"/>
+  <path d="M10 38C14 36 17 36 21 38C25 40 28 40 32 38C34 37 36 37 38 38" stroke="#eef0ea" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="58" y="34" fill="#161b19" font-family="system-ui, -apple-system, sans-serif" font-size="21" font-weight="800" letter-spacing="0.6">TIDELAND</text>
+</svg>
