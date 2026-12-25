@@ -3,7 +3,10 @@ import { defaultPartners } from "@/lib/content";
 import { Reveal, StaggerGrid, StaggerItem } from "@/components/Motion";
 
 export default async function PartnersPage() {
-  const rows = await db.partner.findMany({ orderBy: { order: "asc" } });
+  const rows = await db.partner.findMany({ orderBy: { order: "asc" } }).catch((err) => {
+    console.error("Failed to fetch partners:", err);
+    return [];
+  });
   const onlyPlaceholder = rows.length === 1 && rows[0].name === "Sample partner" && !rows[0].logo;
   const partners = rows.length && !onlyPlaceholder
     ? rows

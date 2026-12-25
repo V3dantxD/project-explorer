@@ -15,7 +15,13 @@ export async function login(f: FormData) {
   const n = t && t.until > now ? t.n + 1 : 1;
   tries.set(email, { n, until: n === 1 ? now + 9e5 : t.until });
   if (n > 8) redirect("/super-admin?error=Too many attempts. Try again in 15 minutes");
-  const user = await db.user.findUnique({ where: { email } });
+  let user: Awaited<ReturnType<typeof db.user.findUnique>> = null;
+  try {
+    user = await db.user.findUnique({ where: { email } });
+  } catch (err) {
+    console.error("Login database error:", err);
+    redirect("/super-admin?error=Database connection failed. Check DATABASE_URL and MongoDB Atlas network access.");
+  }
   if (!user || !verify(pw, user.password)) redirect("/super-admin?error=Email or password is incorrect");
   await startSession(user.id);
   redirect(user.role === "SUPER_ADMIN" ? "/super-admin" : "/dashboard");

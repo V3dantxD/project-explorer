@@ -23,6 +23,11 @@ export const defaultPartners = [
   { name: "Campfire Roasters", url: "https://example.com", about: "Small-batch trail coffee brewed fresh at sunrise basecamps.", logo: "/logos/campfire-roasters.svg", order: 4 },
 ];
 export async function content(): Promise<typeof defaults> {
-  const rows = await db.websiteContent.findMany();
-  return { ...defaults, ...Object.fromEntries(rows.map((r) => [r.key, r.value])) };
+  try {
+    const rows = await db.websiteContent.findMany();
+    return { ...defaults, ...Object.fromEntries(rows.map((r) => [r.key, r.value])) };
+  } catch (err) {
+    console.error("Failed to fetch websiteContent:", err);
+    return defaults;
+  }
 }

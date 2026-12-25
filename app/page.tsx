@@ -11,7 +11,10 @@ export default async function Home() {
   const [u, p, allReviews, c] = await Promise.all([
     upcoming(),
     past(),
-    db.review.findMany({ orderBy: { order: "asc" } }),
+    db.review.findMany({ orderBy: { order: "asc" } }).catch((err) => {
+      console.error("Failed to fetch reviews:", err);
+      return [];
+    }),
     content(),
   ]);
   const reviews = allReviews.length
