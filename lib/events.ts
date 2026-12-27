@@ -19,5 +19,20 @@ export const past = async () => {
     return [];
   }
 };
+export const confirmedCountsByEvent = async (eventIds: string[]): Promise<Record<string, number>> => {
+  if (!eventIds.length) return {};
+  try {
+    const rows = await db.eventRegistration.findMany({
+      where: { eventId: { in: eventIds }, status: "CONFIRMED" },
+      select: { eventId: true },
+    });
+    const map: Record<string, number> = {};
+    for (const r of rows) map[r.eventId] = (map[r.eventId] || 0) + 1;
+    return map;
+  } catch (err) {
+    console.error("Failed to count confirmed registrations:", err);
+    return {};
+  }
+};
 export const regState = (e: { status: string; endDate: string; registrationStart: Date; registrationEnd: Date }) =>
   e.status !== "APPROVED" || e.endDate < today() || new Date() > e.registrationEnd ? "Registration closed" : new Date() < e.registrationStart ? "Registration opens soon" : "open";

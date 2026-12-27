@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
-import { regState } from "@/lib/events";
-import { appTimeZone } from "@/lib/env";
+import { computeBookingAvailability, expireOverdueSelections } from "@/lib/bookings";
+import { appTimeZone, envVar } from "@/lib/env";
 import Book from "@/components/Book";
 import { Reveal } from "@/components/Motion";
 
@@ -13,14 +13,20 @@ const get = async ({ params }: P) =>
 
 export async function generateMetadata(p: P) {
   const e = await get(p);
-  return e ? { title: e.title, description: e.shortDescription, openGraph: { images: [e.coverImage] } } : {};
+  if (!e) return {};
+  const ogImg = e.coverImage.startsWith("/") ? `${envVar("SITE_URL", "http://localhost:3000")}${e.coverImage}` : e.coverImage;
+  return { title: e.title, description: e.shortDescription, openGraph: { images: [ogImg] } };
 }
 
 export default async function Page(p: P) {
   const e = await get(p);
   if (!e) notFound();
+  await expireOverdueSelections(e.id);
+  const confirmedCount = await db.eventRegistration.count({
+    where: { eventId: e.id, status: "CONFIRMED" },
+  });
+  const availability = computeBookingAvailability(e, confirmedCount);
   const f = (d: Date) => d.toLocaleString("en-IN", { timeZone: appTimeZone() });
-  const state = regState(e);
 
   return (
     <main>
@@ -42,7 +48,7 @@ export default async function Page(p: P) {
               {e.category}
             </span>
             <span className="font-display rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-xs font-semibold text-white backdrop-blur-md">
-              {state === "open" ? "Registration open" : state}
+              {availability.label}
             </span>
           </div>
           <h1 className="max-w-4xl text-4xl text-white md:text-6xl">{e.title}</h1>
@@ -66,7 +72,7 @@ export default async function Page(p: P) {
             <Reveal delay={0.05}>
               <div className="card p-7 md:p-9">
                 <span className="eyebrow">Preparation</span>
-                <h3 className="mt-2 mb-4">Inclusions & what to bring</h3>
+                <h3 className="mt-2 mb-4">Inclusions &amp; what to bring</h3>
                 <p className="whitespace-pre-line leading-relaxed text-ink/85">{e.details}</p>
               </div>
             </Reveal>
@@ -76,7 +82,7 @@ export default async function Page(p: P) {
             <Reveal delay={0.08}>
               <div className="card p-7 md:p-9">
                 <span className="eyebrow">Good to know</span>
-                <h3 className="mt-2 mb-4">Questions & answers</h3>
+                <h3 className="mt-2 mb-4">Questions &amp; answers</h3>
                 <p className="whitespace-pre-line leading-relaxed text-ink/85">{e.faqs}</p>
               </div>
             </Reveal>
@@ -117,6 +123,10 @@ export default async function Page(p: P) {
                   <dt className="font-display font-semibold text-ink/60">Timing</dt>
                   <dd className="text-right font-medium">{e.startTime} – {e.endTime}</dd>
                 </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="font-display font-semibold text-ink/60">Capacity</dt>
+                  <dd className="text-right font-medium">{e.maxParticipants} riders</dd>
+                </div>
                 <div className="border-t border-ink/10 pt-3">
                   <dt className="font-display text-xs font-semibold uppercase tracking-wider text-ink/60">Registration window</dt>
                   <dd className="mt-1 text-ink/85">{f(e.registrationStart)} to {f(e.registrationEnd)}</dd>
@@ -124,7 +134,13 @@ export default async function Page(p: P) {
               </dl>
 
               <div className="mt-6 space-y-3">
-                <Book state={state} label={e.ctaLabel} />
+                <Book
+                  slug={e.slug}
+                  availability={availability}
+                  feeAmount={e.feeAmount}
+                  maxParticipants={e.maxParticipants}
+                  label={e.ctaLabel}
+                />
                 {e.mapUrl && (
                   <a className="btn-outline w-full" href={e.mapUrl} target="_blank" rel="noreferrer">
                     Open in Google Maps ↗

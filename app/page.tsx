@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { past, upcoming } from "@/lib/events";
+import { confirmedCountsByEvent, past, upcoming } from "@/lib/events";
 import EventCard from "@/components/EventCard";
 import { content, defaultReviews } from "@/lib/content";
 import Reviews from "@/components/Reviews";
@@ -17,6 +17,7 @@ export default async function Home() {
     }),
     content(),
   ]);
+  const counts = await confirmedCountsByEvent(u.map((e) => e.id));
   const reviews = allReviews.length
     ? allReviews.filter((r) => r.active)
     : defaultReviews.map((r, i) => ({ id: `default-${i}`, name: r.name, text: r.text, event: r.event }));
@@ -70,7 +71,7 @@ export default async function Home() {
           <StaggerGrid className="grid gap-8 md:grid-cols-2">
             {u.map((e) => (
               <StaggerItem key={e.id}>
-                <EventCard e={e} />
+                <EventCard e={e} confirmedCount={counts[e.id] || 0} />
               </StaggerItem>
             ))}
           </StaggerGrid>

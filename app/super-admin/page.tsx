@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { getUser } from "@/lib/auth";
+import { getChallengeId, getUser, maskEmail } from "@/lib/auth";
 import { today } from "@/lib/events";
-import { login, logout, manageHost, moderate } from "../actions";
+import { envVar } from "@/lib/env";
+import { getEmailProviderStatus } from "@/lib/mail";
+import { cancelOtp, login, logout, manageHost, moderate, resendOtp, sendTestEmail, verifyOtp } from "../actions";
 import EventForm from "@/components/EventForm";
 
 const badgeStyle: Record<string, string> = {
@@ -18,18 +20,86 @@ const badgeStyle: Record<string, string> = {
 export default async function SuperAdmin({
   searchParams,
 }: {
-  searchParams: Promise<{ edit?: string; error?: string; status?: string }>;
+  searchParams: Promise<{ edit?: string; error?: string; notice?: string; status?: string; step?: string }>;
 }) {
-  const { edit, error, status } = await searchParams;
+  const { edit, error, notice, status, step } = await searchParams;
   const user = await getUser();
 
+  const emailStatus = getEmailProviderStatus();
+  const require2fa = envVar("ADMIN_2FA_ENABLED") === "true" && emailStatus.configured;
+
   if (!user) {
+    const challengeId = require2fa ? await getChallengeId() : null;
+    const challenge = challengeId
+      ? await db.otpChallenge.findUnique({ where: { id: challengeId } }).catch(() => null)
+      : null;
+    const activeChallenge = challenge && challenge.expiresAt.getTime() > Date.now() ? challenge : null;
+
+    if (activeChallenge || (step === "otp" && activeChallenge)) {
+      return (
+        <main className="wrap">
+          <div className="card mx-auto max-w-md p-8 md:p-10">
+            <span className="eyebrow">Two-Factor Authentication</span>
+            <h2 className="mt-2 mb-3">Enter OTP</h2>
+            <p className="mb-6 text-base text-ink/75">
+              Enter the 6-digit verification code sent to{" "}
+              <span className="font-semibold text-ink">{maskEmail(activeChallenge!.email)}</span>. It expires in 10 minutes.
+            </p>
+            {notice && (
+              <p role="status" className="mb-4 rounded-xl border border-emerald-700/20 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+                {notice}
+              </p>
+            )}
+            {error && (
+              <p role="alert" className="mb-4 rounded-xl border border-ember/30 bg-ember/10 px-4 py-3 text-sm text-ember">
+                {error}
+              </p>
+            )}
+            <form action={verifyOtp} className="space-y-4">
+              <label className="font-display block text-sm font-semibold">
+                6-digit verification code
+                <input
+                  name="code"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]{6}"
+                  maxLength={6}
+                  autoComplete="one-time-code"
+                  placeholder="000000"
+                  required
+                  className="text-center text-2xl font-bold tracking-[0.35em]"
+                />
+              </label>
+              <button className="btn w-full">Verify &amp; sign in</button>
+            </form>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 pt-4 text-sm">
+              <form action={resendOtp}>
+                <button className="font-display font-semibold text-ink underline hover:text-ember">Resend code</button>
+              </form>
+              <form action={cancelOtp}>
+                <button className="font-display text-ink/70 underline hover:text-ink">Use different account</button>
+              </form>
+            </div>
+          </div>
+        </main>
+      );
+    }
+
     return (
       <main className="wrap">
         <div className="card mx-auto max-w-md p-8 md:p-10">
           <span className="eyebrow">Restricted Access</span>
           <h2 className="mt-2 mb-3">Super Admin</h2>
-          <p className="mb-6 text-base text-ink/75">Sign in to manage events, content, and host access.</p>
+          <p className="mb-6 text-base text-ink/75">
+            {require2fa
+              ? "Sign in with your password, then confirm the one-time code sent to your email."
+              : "Sign in to manage events, bookings, content, and host access."}
+          </p>
+          {notice && (
+            <p role="status" className="mb-4 rounded-xl border border-emerald-700/20 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+              {notice}
+            </p>
+          )}
           {error && (
             <p role="alert" className="mb-4 rounded-xl border border-ember/30 bg-ember/10 px-4 py-3 text-sm text-ember">
               {error}
@@ -44,7 +114,7 @@ export default async function SuperAdmin({
               Password
               <input name="password" type="password" required />
             </label>
-            <button className="btn w-full">Sign in</button>
+            <button className="btn w-full">{require2fa ? "Continue to OTP" : "Sign in"}</button>
           </form>
         </div>
       </main>
@@ -73,18 +143,40 @@ export default async function SuperAdmin({
           <h2 className="mt-1 !mb-0">Super Admin</h2>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <Link className="btn" href="/admin/content">Partners, reviews & content</Link>
+          <Link className="btn" href="/super-admin/bookings">Booking &amp; waitlist management</Link>
+          <Link className="btn-outline" href="/admin/content">Partners, reviews & content</Link>
           <form action={logout}>
             <button className="btn-outline">Sign out</button>
           </form>
         </div>
       </div>
 
+      {notice && (
+        <p role="status" className="mb-6 rounded-xl border border-emerald-700/20 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+          {notice}
+        </p>
+      )}
       {error && (
         <p role="alert" className="mb-6 rounded-xl border border-ember/30 bg-ember/10 px-4 py-3 text-sm text-ember">
           {error}
         </p>
       )}
+
+      <div className="card mb-6 flex flex-wrap items-center justify-between gap-4 p-5 text-sm">
+        <div>
+          <span className="font-display text-xs font-bold uppercase tracking-wider text-ink/60">2FA &amp; Notification Email</span>
+          <p className="mt-1">
+            2FA: <strong className={require2fa ? "text-emerald-800" : "text-ink"}>{require2fa ? "Enabled" : "Bypassed"}</strong> ·{" "}
+            Recipient: <strong>{user.email}</strong> · Provider:{" "}
+            <span className={emailStatus.configured ? "font-semibold text-emerald-800" : "font-semibold text-ember"}>
+              {emailStatus.label}
+            </span>
+          </p>
+        </div>
+        <form action={sendTestEmail}>
+          <button className="btn-outline !py-2 !text-xs">Send test email</button>
+        </form>
+      </div>
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         {stats.map(([k, v]) => (
@@ -138,6 +230,7 @@ export default async function SuperAdmin({
                   <td className="p-4">
                     <form action={moderate} className="flex flex-wrap items-center gap-2">
                       <input type="hidden" name="id" value={e.id} />
+                      <Link className="underline hover:text-ember" href={`/super-admin/bookings?eventId=${e.id}`}>Bookings</Link>
                       <Link className="underline hover:text-ember" href={`/super-admin?edit=${e.id}`}>View / edit</Link>
                       {e.status === "PENDING" && (
                         <>

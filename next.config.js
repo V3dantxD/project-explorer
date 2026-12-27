@@ -9,7 +9,7 @@ module.exports = {
   },
   experimental: {
     serverActions: {
-      bodySizeLimit: "4mb",
+      bodySizeLimit: "6mb",
     },
   },
 };

@@ -1,10 +1,30 @@
 import Link from "next/link";
-import { regState } from "@/lib/events";
+import { computeBookingAvailability } from "@/lib/bookings";
 import { appTimeZone } from "@/lib/env";
 
-export default function EventCard({ e, past }: { e: any; past?: boolean }) {
-  const status = regState(e);
-  const open = status === "open";
+export default function EventCard({
+  e,
+  past,
+  confirmedCount = 0,
+}: {
+  e: any;
+  past?: boolean;
+  confirmedCount?: number;
+}) {
+  const avail = computeBookingAvailability(
+    {
+      status: e.status,
+      endDate: e.endDate,
+      registrationStart: e.registrationStart,
+      registrationEnd: e.registrationEnd,
+      bookingEnabled: e.bookingEnabled ?? true,
+      waitlistEnabled: e.waitlistEnabled ?? true,
+      bookingStatus: e.bookingStatus ?? "OPEN",
+      maxParticipants: e.maxParticipants ?? 20,
+    },
+    confirmedCount,
+  );
+  const open = avail.canRegister;
   const regDate = e.registrationEnd.toLocaleDateString("en-IN", {
     day: "numeric",
     month: "short",
@@ -45,7 +65,7 @@ export default function EventCard({ e, past }: { e: any; past?: boolean }) {
               }`}
             >
               {open && <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />}
-              {open ? "Open" : status}
+              {open ? "Open" : avail.label}
             </span>
           )}
         </div>
@@ -66,7 +86,10 @@ export default function EventCard({ e, past }: { e: any; past?: boolean }) {
 
         <div className={`mt-6 flex flex-wrap items-center justify-between gap-3 border-t pt-4 ${past ? "border-white/10" : "border-ink/10"}`}>
           {!past ? (
-            <span className="font-display text-xs font-medium text-ink/65">Register by {regDate}</span>
+            <span className="font-display text-xs font-medium text-ink/65">
+              Register by {regDate}
+              {(e.feeAmount ?? 0) > 0 ? ` · INR ${Number(e.feeAmount).toLocaleString("en-IN")}` : ""}
+            </span>
           ) : (
             <span className="font-display text-xs font-medium text-mist/60">Field archive</span>
           )}
@@ -80,7 +103,7 @@ export default function EventCard({ e, past }: { e: any; past?: boolean }) {
                   : "border border-ink/20 bg-white text-ink hover:border-ink"
             }`}
           >
-            {past ? "View experience" : open ? e.ctaLabel || "Book experience" : status}
+            {past ? "View experience" : open ? e.ctaLabel || "Book experience" : avail.label}
             <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
           </Link>
         </div>

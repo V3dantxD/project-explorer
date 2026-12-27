@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { past, upcoming } from "@/lib/events";
+import { confirmedCountsByEvent, past, upcoming } from "@/lib/events";
 import EventCard from "@/components/EventCard";
 import EventSearch from "@/components/EventSearch";
 import { Reveal, StaggerGrid, StaggerItem } from "@/components/Motion";
@@ -12,6 +12,7 @@ export default async function Events({
   const { tab, q = "", category = "" } = await searchParams;
   const isPast = tab === "past";
   const all = await (isPast ? past() : upcoming());
+  const counts = isPast ? {} : await confirmedCountsByEvent(all.map((e) => e.id));
   const list = all.filter(
     (e) =>
       (!category || e.category === category) &&
@@ -72,7 +73,7 @@ export default async function Events({
           >
             {list.map((e) => (
               <StaggerItem key={e.id}>
-                <EventCard e={e} past={isPast} />
+                <EventCard e={e} past={isPast} confirmedCount={counts[e.id] || 0} />
               </StaggerItem>
             ))}
           </StaggerGrid>

@@ -20,9 +20,12 @@ export default async function Dashboard({
           <span className="eyebrow">Host Console</span>
           <h2 className="mt-1 !mb-0">Your events</h2>
         </div>
-        <form action={logout}>
-          <button className="btn-outline">Sign out</button>
-        </form>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link className="btn" href="/dashboard/bookings">View bookings &amp; waitlist</Link>
+          <form action={logout}>
+            <button className="btn-outline">Sign out</button>
+          </form>
+        </div>
       </div>
 
       {error && (
@@ -40,7 +43,10 @@ export default async function Dashboard({
                 Status: {e.status.toLowerCase()} {e.rejectionReason ? `· ${e.rejectionReason}` : ""}
               </p>
             </div>
-            <Link className="btn-outline" href={`/dashboard?edit=${e.id}`}>Edit</Link>
+            <div className="flex flex-wrap gap-2">
+              <Link className="btn-outline" href={`/dashboard/bookings?eventId=${e.id}`}>Bookings</Link>
+              <Link className="btn-outline" href={`/dashboard?edit=${e.id}`}>Edit</Link>
+            </div>
           </div>
         ))}
       </div>
